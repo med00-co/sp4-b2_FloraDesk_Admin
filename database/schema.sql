@@ -65,7 +65,7 @@ CREATE TABLE fournisseur_plante(
 CREATE TABLE commande_plante(
   commande_id INT NOT NULL,
   plante_id INT NOT NULL,
-  quantite INT NOT NULL CHECK(quantite > 1),
+  quantite INT NOT NULL CHECK(quantite >= 1),
   prix_unitaire DECIMAL(8,2) NOT NULL CHECK(prix_unitaire > 0),
   PRIMARY KEY(commande_id, plante_id),
   FOREIGN KEY (commande_id) REFERENCES commande(id),
