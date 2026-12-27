@@ -3,7 +3,8 @@
 
 require_once __DIR__ . '/../config.php';
 
-function getAllPlants(): array
+
+function getAllPlants(string $search = '', int $categoryId = 0): array
 {
     global $pdo;
 
@@ -17,10 +18,30 @@ function getAllPlants(): array
             c.nom AS categorie
         FROM plante p
         JOIN categorie c ON p.categorie_id = c.id
-        ORDER BY p.nom ASC
     ";
 
-    $stmt = $pdo->query($sql);
+    $conditions = [];
+    $params = [];
+
+    if ($search !== '') {
+        $conditions[] = "p.nom LIKE :search";
+        $params['search'] = "%$search%";
+    }
+
+    if ($categoryId > 0) {
+        $conditions[] = "p.categorie_id = :category_id";
+        $params['category_id'] = $categoryId;
+    }
+
+    if (!empty($conditions)) {
+        $sql .= " WHERE " . implode(" AND ", $conditions);
+    }
+
+    $sql .= " ORDER BY p.nom ASC";
+
+    $stmt = $pdo->prepare($sql);
+    $stmt->execute($params);
 
     return $stmt->fetchAll();
 }
+

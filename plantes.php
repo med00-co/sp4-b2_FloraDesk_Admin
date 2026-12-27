@@ -5,14 +5,57 @@ $pageTitle = 'Gestion des plantes';
 $currentPage = 'plantes';
 
 require_once 'src/plantes.php';
+require_once 'src/categories.php';
 
-$plantes = getAllPlants();
+$search = trim($_GET['search'] ?? '');
+$categoryId = (int) ($_GET['category'] ?? 0);
+
+$plantes = getAllPlants($search, $categoryId);
+$categories = getAllCategories();
 
 require_once 'includes/header.php';
 
 ?>
 
 <div class="max-w-7xl mx-auto px-6 py-8">
+    <form method="GET" action="plantes.php"
+        class="bg-white p-5 rounded-xl shadow mb-6 flex flex-wrap gap-4">
+
+        <input
+            type="text"
+            name="search"
+            placeholder="Rechercher une plante..."
+            value="<?= htmlspecialchars($search) ?>"
+            class="border border-line-200 rounded-lg px-4 py-2 flex-1"
+        >
+
+        <select name="category"
+                class="border border-line-200 rounded-lg px-4 py-2">
+
+            <option value="0">Toutes les catégories</option>
+
+            <?php foreach ($categories as $category): ?>
+                <option
+                    value="<?= (int) $category['id'] ?>"
+                    <?= $categoryId === (int) $category['id'] ? 'selected' : '' ?>
+                >
+                    <?= htmlspecialchars($category['nom']) ?>
+                </option>
+            <?php endforeach; ?>
+
+        </select>
+
+        <button type="submit"
+                class="bg-leaf-600 text-white px-5 py-2 rounded-lg">
+            Rechercher
+        </button>
+
+        <a href="plantes.php"
+        class="bg-cream-100 text-forest-950 px-5 py-2 rounded-lg">
+            Réinitialiser
+        </a>
+
+    </form>
 
     <div class="flex justify-between items-center mb-8">
         <div>
