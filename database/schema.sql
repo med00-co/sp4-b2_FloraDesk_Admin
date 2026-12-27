@@ -37,7 +37,7 @@ CREATE TABLE plante(
   nom VARCHAR(100) NOT NULL,
   prix_vente DECIMAL(8,2) NOT NULL CHECK(prix_vente > 0),
   stock INT NOT NULL CHECK(stock >= 0),
-  seuil_alerte INT NOT NULL,
+  seuil_alerte INT NOT NULL CHECK (seuil_alerte >= 0),
   categorie_id INT NOT NULL,
   FOREIGN KEY (categorie_id) REFERENCES categorie(id)
 );
