@@ -45,3 +45,66 @@ function getAllPlants(string $search = '', int $categoryId = 0): array
     return $stmt->fetchAll();
 }
 
+function addPlant(string $nom, float $prix, int $stock, int $seuil, int $categorieId): bool
+{
+    global $pdo;
+
+    $sql = "
+        INSERT INTO plante (nom, prix_vente, stock, seuil_alerte, categorie_id)
+        VALUES (:nom, :prix, :stock, :seuil, :categorie_id)
+    ";
+
+    $stmt = $pdo->prepare($sql);
+
+    return $stmt->execute([
+        'nom' => $nom,
+        'prix' => $prix,
+        'stock' => $stock,
+        'seuil' => $seuil,
+        'categorie_id' => $categorieId
+    ]);
+}
+
+function getPlantById(int $id): array|false
+{
+    global $pdo;
+
+    $sql = "SELECT * FROM plante WHERE id = :id";
+
+    $stmt = $pdo->prepare($sql);
+    $stmt->execute(['id' => $id]);
+
+    return $stmt->fetch();
+}
+
+function updatePlant(
+    int $id,
+    string $nom,
+    float $prix,
+    int $stock,
+    int $seuil,
+    int $categorieId
+): bool {
+    global $pdo;
+
+    $sql = "
+        UPDATE plante
+        SET nom = :nom,
+            prix_vente = :prix,
+            stock = :stock,
+            seuil_alerte = :seuil,
+            categorie_id = :categorie_id
+        WHERE id = :id
+    ";
+
+    $stmt = $pdo->prepare($sql);
+
+    return $stmt->execute([
+        'id' => $id,
+        'nom' => $nom,
+        'prix' => $prix,
+        'stock' => $stock,
+        'seuil' => $seuil,
+        'categorie_id' => $categorieId
+    ]);
+}

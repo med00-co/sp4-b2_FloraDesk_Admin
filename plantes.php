@@ -46,7 +46,7 @@ require_once 'includes/header.php';
         </select>
 
         <button type="submit"
-                class="bg-leaf-600 text-white px-5 py-2 rounded-lg">
+                class="bg-leaf-600 text-white px-5 py-3 rounded-lg hover:bg-leaf-500 transition-colors duration-200 cursor-pointer">
             Rechercher
         </button>
 
@@ -70,6 +70,11 @@ require_once 'includes/header.php';
         <span class="bg-leaf-100 text-leaf-600 px-4 py-2 rounded-lg font-semibold">
             <?= count($plantes) ?> plantes
         </span>
+
+        <a href="ajouter-plante.php"
+        class="bg-leaf-600 text-white px-5 py-3 rounded-lg hover:bg-leaf-500 transition-colors duration-200 cursor-pointer">
+            + Ajouter une plante
+        </a>
     </div>
 
     <div class="bg-white rounded-xl shadow overflow-x-auto">
@@ -84,6 +89,7 @@ require_once 'includes/header.php';
                     <th class="p-4">Stock</th>
                     <th class="p-4">Seuil d'alerte</th>
                     <th class="p-4">Statut</th>
+                    <th class="p-4">Actions</th>
                 </tr>
             </thead>
 
@@ -126,6 +132,12 @@ require_once 'includes/header.php';
                                 </span>
                             <?php endif; ?>
                         </td>
+                        <td class="p-4">
+                            <a href="modifier-plante.php?id=<?= (int) $plante['id'] ?>"
+                            class="text-leaf-600 hover:text-leaf-500 font-semibold">
+                                Modifier
+                            </a>
+                        </td>
 
                     </tr>
 
@@ -133,7 +145,7 @@ require_once 'includes/header.php';
 
                 <?php if (empty($plantes)): ?>
                     <tr>
-                        <td colspan="6" class="p-8 text-center text-ink-500">
+                        <td colspan="7" class="p-8 text-center text-ink-500">
                             Aucune plante trouvée.
                         </td>
                     </tr>
