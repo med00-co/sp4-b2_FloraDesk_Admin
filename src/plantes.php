@@ -108,3 +108,41 @@ function updatePlant(
         'categorie_id' => $categorieId
     ]);
 }
+
+function deletePlant(int $id): bool
+{
+    global $pdo;
+
+    // Vérifier si la plante existe dans une commande
+    $sql = "SELECT COUNT(*) FROM commande_plante WHERE plante_id = :id";
+    $stmt = $pdo->prepare($sql);
+    $stmt->execute(['id' => $id]);
+
+    if ((int) $stmt->fetchColumn() > 0) {
+        return false;
+    }
+
+    $pdo->beginTransaction();
+
+    try {
+        // Supprimer d'abord les relations avec les fournisseurs
+        $stmt = $pdo->prepare(
+            "DELETE FROM fournisseur_plante WHERE plante_id = :id"
+        );
+        $stmt->execute(['id' => $id]);
+
+        // Supprimer la plante
+        $stmt = $pdo->prepare(
+            "DELETE FROM plante WHERE id = :id"
+        );
+        $stmt->execute(['id' => $id]);
+
+        $pdo->commit();
+
+        return $stmt->rowCount() > 0;
+
+    } catch (PDOException $e) {
+        $pdo->rollBack();
+        throw $e;
+    }
+}

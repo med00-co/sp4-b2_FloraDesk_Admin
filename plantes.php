@@ -7,6 +7,23 @@ $currentPage = 'plantes';
 require_once 'src/plantes.php';
 require_once 'src/categories.php';
 
+$deleteMessage = '';
+$deleteSuccess = false;
+
+if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['delete_id'])) {
+
+    $deleteId = filter_var($_POST['delete_id'], FILTER_VALIDATE_INT);
+
+    if ($deleteId && $deleteId > 0) {
+        if (deletePlant($deleteId)) {
+            $deleteMessage = "La plante a été supprimée avec succès.";
+            $deleteSuccess = true;
+        } else {
+            $deleteMessage = "Impossible de supprimer cette plante : elle est utilisée dans une commande.";
+        }
+    }
+}
+
 $search = trim($_GET['search'] ?? '');
 $categoryId = (int) ($_GET['category'] ?? 0);
 
@@ -18,6 +35,15 @@ require_once 'includes/header.php';
 ?>
 
 <div class="max-w-7xl mx-auto px-6 py-8">
+    <?php if ($deleteMessage !== ''): ?>
+        <div class="<?= $deleteSuccess
+            ? 'bg-green-100 text-green-700 border border-green-300'
+            : 'bg-red-100 text-red-700 border border-red-300' ?>
+            p-4 rounded-lg mb-6">
+            <?= htmlspecialchars($deleteMessage) ?>
+        </div>
+    <?php endif; ?>
+
     <form method="GET" action="plantes.php"
         class="bg-white p-5 rounded-xl shadow mb-6 flex flex-wrap gap-4">
 
@@ -133,10 +159,23 @@ require_once 'includes/header.php';
                             <?php endif; ?>
                         </td>
                         <td class="p-4">
-                            <a href="modifier-plante.php?id=<?= (int) $plante['id'] ?>"
-                            class="text-leaf-600 hover:text-leaf-500 font-semibold">
-                                Modifier
-                            </a>
+                            <div class="flex gap-3 items-center">
+                                <a href="modifier-plante.php?id=<?= (int) $plante['id'] ?>"
+                                class="text-leaf-600 hover:text-leaf-500 font-semibold">
+                                    Modifier
+                                </a>
+
+                                <form method="POST"
+                                    onsubmit="return confirm('Voulez-vous vraiment supprimer cette plante ?');">
+                                    <input type="hidden" name="delete_id"
+                                        value="<?= (int) $plante['id'] ?>">
+
+                                    <button type="submit"
+                                            class="text-alert-600 hover:text-red-700 font-semibold cursor-pointer">
+                                        Supprimer
+                                    </button>
+                                </form>
+                            </div>
                         </td>
 
                     </tr>
